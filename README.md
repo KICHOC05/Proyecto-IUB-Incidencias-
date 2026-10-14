@@ -48,6 +48,22 @@ api2026_iub/
 
 6. Abre `http://127.0.0.1:8000/docs` para revisar la documentación interactiva.
 
+## Despliegue en Render
+
+El archivo `render.yaml` configura un Web Service de Python con los comandos de
+instalación, arranque y comprobación de salud. Desde Render selecciona **New >
+Blueprint** y conecta el repositorio de GitHub que contiene este proyecto.
+
+Configura manualmente estas variables de entorno en el servicio:
+
+- `DATABASE_URL`: URL de una base PostgreSQL accesible desde Render.
+- `JWT_SECRET_KEY`: clave aleatoria segura de al menos 32 caracteres.
+
+`JWT_ALGORITHM` y `JWT_EXPIRE_MINUTES` ya tienen valores definidos en
+`render.yaml`. Antes de iniciar la API en producción, ejecuta
+`database/01_schema.sql` contra la base PostgreSQL y, si es necesario, crea el
+primer administrador con `python scripts/crear_admin_inicial.py`.
+
 ## Comprobaciones
 
 - `GET /`: confirma que FastAPI inició.
