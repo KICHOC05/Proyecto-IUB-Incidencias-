@@ -1,0 +1,71 @@
+VALIDACION DE LOS SCRIPTS IUB INCIDENCIAS
+
+Motor: PostgreSQL 18.6 (PGlite 0.5.14) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.5 (1db513782be24469589d7cb8a1f1834e9a33f271), 32-bit
+Modalidad: PostgreSQL embebido en PGlite.
+Resultado: 61 comprobaciones correctas.
+Fuente draw.io SHA-256: b40ac1fc74b4c976c849d643051da6609616701f1956beed8cb1a1b7077523c5
+
+01. OK: Creacion del modulo 01_usuarios_permisos.sql
+02. OK: Creacion del modulo 02_registro_incidencias_qr.sql
+03. OK: Creacion del modulo 03_asignaciones_seguimiento.sql
+04. OK: Creacion del modulo 04_comentarios_evidencias_apoyos.sql
+05. OK: Creacion de funcion y triggers de actualizado
+06. OK: Coincidencia exacta de 164 campos: nombres, orden, tipos y nulabilidad; 18 PK y 28 FK
+07. OK: Todas las restricciones UNIQUE simples y compuestas del diagrama
+08. OK: 18 triggers de actualizacion de fecha
+09. OK: Registro valido con QR de su misma ubicacion
+10. OK: Registro manual sin QR y con ubicacion obligatoria
+11. OK: Asignacion inicial a un area sin responsable individual
+12. OK: Ruta de 500 caracteres y tamano bigint superior a 32 bits
+13. OK: Generacion de identity, UUID y valores predeterminados
+14. OK: FK R01: rechazo de referencia inexistente
+15. OK: FK R02: rechazo de referencia inexistente
+16. OK: FK R03: rechazo de referencia inexistente
+17. OK: FK R04: rechazo de referencia inexistente
+18. OK: FK R05: rechazo de referencia inexistente
+19. OK: FK R06: rechazo de referencia inexistente
+20. OK: FK R07: rechazo de referencia inexistente
+21. OK: FK R08: rechazo de referencia inexistente
+22. OK: FK R09: rechazo de referencia inexistente
+23. OK: FK R10: rechazo de referencia inexistente
+24. OK: FK R11: rechazo de referencia inexistente
+25. OK: FK R12: rechazo de referencia inexistente
+26. OK: FK R13: rechazo de referencia inexistente
+27. OK: FK R14: rechazo de referencia inexistente
+28. OK: FK R15: rechazo de referencia inexistente
+29. OK: FK R16: rechazo de referencia inexistente
+30. OK: FK R17: rechazo de referencia inexistente
+31. OK: FK R18: rechazo de referencia inexistente
+32. OK: FK R19: rechazo de referencia inexistente
+33. OK: FK R20: rechazo de referencia inexistente
+34. OK: FK R21: rechazo de referencia inexistente
+35. OK: FK R22: rechazo de referencia inexistente
+36. OK: FK R23: rechazo de referencia inexistente
+37. OK: FK R24: rechazo de referencia inexistente
+38. OK: FK R25: rechazo de referencia inexistente
+39. OK: FK R26: rechazo de referencia inexistente
+40. OK: FK R27: rechazo de referencia inexistente
+41. OK: FK R28: rechazo de referencia inexistente
+42. OK: Rechazo de QR perteneciente a otra ubicacion
+43. OK: Reportante NULL rechazado
+44. OK: Ubicacion NULL rechazada incluso con QR
+45. OK: Correo unico sin distinguir mayusculas
+46. OK: Pareja usuario-rol duplicada rechazada
+47. OK: Pareja rol-modulo duplicada rechazada
+48. OK: Apoyo duplicado rechazado
+49. OK: Segunda asignacion vigente rechazada
+50. OK: Reasignacion permitida al cerrar la asignacion anterior
+51. OK: Autoduplicado rechazado
+52. OK: Tamano de archivo negativo rechazado
+53. OK: Nivel de prioridad no positivo rechazado
+54. OK: Vencimiento anterior a creacion rechazado
+55. OK: Resolucion anterior a creacion rechazada
+56. OK: Finalizacion anterior a asignacion rechazada
+57. OK: Cambio de estado sin cambio rechazado
+58. OK: Borrado de usuario con referencias rechazado
+59. OK: Borrado de incidencia con seguimiento rechazado
+60. OK: Trigger mantiene creado y actualiza actualizado en UPDATE
+61. OK: Script completo ejecutado en otra base nueva, con igual estructura
+
+Las pruebas usaron bases efimeras y datos ficticios que no forman parte de los scripts.
+No se probaron concurrencia multiusuario, despliegue ni conexion a un servidor externo.

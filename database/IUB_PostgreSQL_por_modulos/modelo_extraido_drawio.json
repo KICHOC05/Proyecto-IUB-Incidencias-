@@ -1,0 +1,1526 @@
+{
+  "source": "ERD_IUB_Incidencias_QR.drawio",
+  "source_version": 2,
+  "source_sha256": "b40ac1fc74b4c976c849d643051da6609616701f1956beed8cb1a1b7077523c5",
+  "tables": [
+    {
+      "name": "modulos",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(50)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(80)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "moduloxrol",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "rol_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "modulo_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "puede_leer",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "puede_crear",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "puede_editar",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "puede_eliminar",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "UQ (rol_id, modulo_id)",
+      "unique": [
+        [
+          "rol_id",
+          "modulo_id"
+        ]
+      ]
+    },
+    {
+      "name": "roles",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(40)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(80)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "usuario_rol",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "usuario_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "rol_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "UQ (usuario_id, rol_id)",
+      "unique": [
+        [
+          "usuario_id",
+          "rol_id"
+        ]
+      ]
+    },
+    {
+      "name": "usuarios",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "correo",
+          "type": "varchar(254)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombres",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "apellidos",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "contrasena_hash",
+          "type": "varchar(255)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "Correo único sin distinguir mayúsculas.",
+      "unique": []
+    },
+    {
+      "name": "qr_ubicacion",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "ubicacion_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "creado_por_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "etiqueta",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "vence_en",
+          "type": "timestamptz",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "public_id identifica el QR en la URL.\nUQ (id, ubicacion_id): valida la FK compuesta.",
+      "unique": [
+        [
+          "id",
+          "ubicacion_id"
+        ]
+      ]
+    },
+    {
+      "name": "asignaciones",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "area_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "responsable_id",
+          "type": "bigint",
+          "nullable": true,
+          "flag": "FK"
+        },
+        {
+          "name": "asignado_por_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "asignado_en",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "finalizado_en",
+          "type": "timestamptz",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "Una asignación vigente por incidencia.\nReasignar: cerrar la anterior y crear otra.",
+      "unique": []
+    },
+    {
+      "name": "historial_incidencia",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "cambiado_por_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "estado_anterior_id",
+          "type": "bigint",
+          "nullable": true,
+          "flag": "FK"
+        },
+        {
+          "name": "estado_nuevo_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "observacion",
+          "type": "text",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "Estado anterior NULL en el primer registro.",
+      "unique": []
+    },
+    {
+      "name": "comentarios_incidencia",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "autor_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "contenido",
+          "type": "text",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "visible_reportante",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "archivos_adjuntos",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "subido_por_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "ruta_almacenamiento",
+          "type": "varchar(500)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre_original",
+          "type": "varchar(255)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "tipo_mime",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "tamano_bytes",
+          "type": "bigint",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "apoyos_incidencia",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "usuario_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "UQ (incidencia_id, usuario_id)",
+      "unique": [
+        [
+          "incidencia_id",
+          "usuario_id"
+        ]
+      ]
+    },
+    {
+      "name": "areas_responsables",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(40)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "estados_incidencia",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(30)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(50)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "orden",
+          "type": "smallint",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "es_final",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "incidencias",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "folio",
+          "type": "varchar(30)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "reportado_por_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "ubicacion_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "qr_id",
+          "type": "bigint",
+          "nullable": true,
+          "flag": "FK"
+        },
+        {
+          "name": "categoria_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "prioridad_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "estado_incidencia_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "duplicada_de_id",
+          "type": "bigint",
+          "nullable": true,
+          "flag": "FK"
+        },
+        {
+          "name": "titulo",
+          "type": "varchar(160)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "descripcion",
+          "type": "text",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "resuelta_en",
+          "type": "timestamptz",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "FK (qr_id, ubicacion_id) → qr_ubicacion\nReportante y ubicación siempre obligatorios.",
+      "unique": []
+    },
+    {
+      "name": "ubicaciones",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "edificio_id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "FK"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(30)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "piso",
+          "type": "varchar(20)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "tipo",
+          "type": "varchar(40)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "UQ (edificio_id, codigo)",
+      "unique": [
+        [
+          "edificio_id",
+          "codigo"
+        ]
+      ]
+    },
+    {
+      "name": "edificios",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(30)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "categorias_incidencia",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(40)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(80)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "descripcion",
+          "type": "text",
+          "nullable": true,
+          "flag": ""
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    },
+    {
+      "name": "prioridades",
+      "fields": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "nullable": false,
+          "flag": "PK"
+        },
+        {
+          "name": "public_id",
+          "type": "uuid",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(30)",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(50)",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "nivel",
+          "type": "smallint",
+          "nullable": false,
+          "flag": "UQ"
+        },
+        {
+          "name": "estado",
+          "type": "boolean",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "creado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        },
+        {
+          "name": "actualizado",
+          "type": "timestamptz",
+          "nullable": false,
+          "flag": ""
+        }
+      ],
+      "notes": "",
+      "unique": []
+    }
+  ],
+  "relations": [
+    {
+      "name": "R01",
+      "parent": "modulos",
+      "child": "moduloxrol",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "modulo_id"
+      ],
+      "constraint": "fk_r01_moduloxrol_modulo_id"
+    },
+    {
+      "name": "R02",
+      "parent": "roles",
+      "child": "moduloxrol",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "rol_id"
+      ],
+      "constraint": "fk_r02_moduloxrol_rol_id"
+    },
+    {
+      "name": "R03",
+      "parent": "roles",
+      "child": "usuario_rol",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "rol_id"
+      ],
+      "constraint": "fk_r03_usuario_rol_rol_id"
+    },
+    {
+      "name": "R04",
+      "parent": "usuarios",
+      "child": "usuario_rol",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "usuario_id"
+      ],
+      "constraint": "fk_r04_usuario_rol_usuario_id"
+    },
+    {
+      "name": "R05",
+      "parent": "edificios",
+      "child": "ubicaciones",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "edificio_id"
+      ],
+      "constraint": "fk_r05_ubicaciones_edificio_id"
+    },
+    {
+      "name": "R06",
+      "parent": "ubicaciones",
+      "child": "qr_ubicacion",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "ubicacion_id"
+      ],
+      "constraint": "fk_r06_qr_ubicacion_ubicacion_id"
+    },
+    {
+      "name": "R07",
+      "parent": "usuarios",
+      "child": "qr_ubicacion",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "creado_por_id"
+      ],
+      "constraint": "fk_r07_qr_ubicacion_creado_por_id"
+    },
+    {
+      "name": "R08",
+      "parent": "usuarios",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "reportado_por_id"
+      ],
+      "constraint": "fk_r08_incidencias_reportado_por_id"
+    },
+    {
+      "name": "R09",
+      "parent": "ubicaciones",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "ubicacion_id"
+      ],
+      "constraint": "fk_r09_incidencias_ubicacion_id"
+    },
+    {
+      "name": "R10",
+      "parent": "qr_ubicacion",
+      "child": "incidencias",
+      "parent_fields": [
+        "id",
+        "ubicacion_id"
+      ],
+      "child_fields": [
+        "qr_id",
+        "ubicacion_id"
+      ],
+      "constraint": "fk_r10_incidencias_qr_id"
+    },
+    {
+      "name": "R11",
+      "parent": "categorias_incidencia",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "categoria_id"
+      ],
+      "constraint": "fk_r11_incidencias_categoria_id"
+    },
+    {
+      "name": "R12",
+      "parent": "prioridades",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "prioridad_id"
+      ],
+      "constraint": "fk_r12_incidencias_prioridad_id"
+    },
+    {
+      "name": "R13",
+      "parent": "estados_incidencia",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "estado_incidencia_id"
+      ],
+      "constraint": "fk_r13_incidencias_estado_incidencia_id"
+    },
+    {
+      "name": "R14",
+      "parent": "incidencias",
+      "child": "incidencias",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "duplicada_de_id"
+      ],
+      "constraint": "fk_r14_incidencias_duplicada_de_id"
+    },
+    {
+      "name": "R15",
+      "parent": "incidencias",
+      "child": "asignaciones",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "incidencia_id"
+      ],
+      "constraint": "fk_r15_asignaciones_incidencia_id"
+    },
+    {
+      "name": "R16",
+      "parent": "areas_responsables",
+      "child": "asignaciones",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "area_id"
+      ],
+      "constraint": "fk_r16_asignaciones_area_id"
+    },
+    {
+      "name": "R17",
+      "parent": "usuarios",
+      "child": "asignaciones",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "responsable_id"
+      ],
+      "constraint": "fk_r17_asignaciones_responsable_id"
+    },
+    {
+      "name": "R18",
+      "parent": "usuarios",
+      "child": "asignaciones",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "asignado_por_id"
+      ],
+      "constraint": "fk_r18_asignaciones_asignado_por_id"
+    },
+    {
+      "name": "R19",
+      "parent": "incidencias",
+      "child": "historial_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "incidencia_id"
+      ],
+      "constraint": "fk_r19_historial_incidencia_incidencia_id"
+    },
+    {
+      "name": "R20",
+      "parent": "usuarios",
+      "child": "historial_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "cambiado_por_id"
+      ],
+      "constraint": "fk_r20_historial_incidencia_cambiado_por_id"
+    },
+    {
+      "name": "R21",
+      "parent": "estados_incidencia",
+      "child": "historial_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "estado_anterior_id"
+      ],
+      "constraint": "fk_r21_historial_incidencia_estado_anterior_id"
+    },
+    {
+      "name": "R22",
+      "parent": "estados_incidencia",
+      "child": "historial_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "estado_nuevo_id"
+      ],
+      "constraint": "fk_r22_historial_incidencia_estado_nuevo_id"
+    },
+    {
+      "name": "R23",
+      "parent": "incidencias",
+      "child": "comentarios_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "incidencia_id"
+      ],
+      "constraint": "fk_r23_comentarios_incidencia_incidencia_id"
+    },
+    {
+      "name": "R24",
+      "parent": "usuarios",
+      "child": "comentarios_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "autor_id"
+      ],
+      "constraint": "fk_r24_comentarios_incidencia_autor_id"
+    },
+    {
+      "name": "R25",
+      "parent": "incidencias",
+      "child": "archivos_adjuntos",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "incidencia_id"
+      ],
+      "constraint": "fk_r25_archivos_adjuntos_incidencia_id"
+    },
+    {
+      "name": "R26",
+      "parent": "usuarios",
+      "child": "archivos_adjuntos",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "subido_por_id"
+      ],
+      "constraint": "fk_r26_archivos_adjuntos_subido_por_id"
+    },
+    {
+      "name": "R27",
+      "parent": "incidencias",
+      "child": "apoyos_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "incidencia_id"
+      ],
+      "constraint": "fk_r27_apoyos_incidencia_incidencia_id"
+    },
+    {
+      "name": "R28",
+      "parent": "usuarios",
+      "child": "apoyos_incidencia",
+      "parent_fields": [
+        "id"
+      ],
+      "child_fields": [
+        "usuario_id"
+      ],
+      "constraint": "fk_r28_apoyos_incidencia_usuario_id"
+    }
+  ],
+  "modules": [
+    {
+      "file": "01_usuarios_permisos.sql",
+      "title": "Usuarios y permisos",
+      "tables": [
+        "usuarios",
+        "roles",
+        "modulos",
+        "usuario_rol",
+        "moduloxrol"
+      ]
+    },
+    {
+      "file": "02_registro_incidencias_qr.sql",
+      "title": "Registro de incidencias, ubicaciones y QR",
+      "tables": [
+        "edificios",
+        "ubicaciones",
+        "qr_ubicacion",
+        "categorias_incidencia",
+        "prioridades",
+        "estados_incidencia",
+        "incidencias"
+      ]
+    },
+    {
+      "file": "03_asignaciones_seguimiento.sql",
+      "title": "Asignaciones y seguimiento",
+      "tables": [
+        "areas_responsables",
+        "asignaciones",
+        "historial_incidencia"
+      ]
+    },
+    {
+      "file": "04_comentarios_evidencias_apoyos.sql",
+      "title": "Comentarios, evidencias y apoyos",
+      "tables": [
+        "comentarios_incidencia",
+        "archivos_adjuntos",
+        "apoyos_incidencia"
+      ]
+    }
+  ]
+}

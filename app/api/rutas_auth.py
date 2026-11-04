@@ -9,9 +9,9 @@ from app.core.security import (
     create_access_token,
     verify_password,
 )
-from app.repositories.usuarios import UserRepository
-from app.schemas.auth import TokenResponse
-from app.schemas.users import UserResponse
+from app.repositories.usuario_repo import UserRepository
+from app.models.autenticacion import TokenResponse
+from app.models.usuario import UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Autenticacion"])
 _USER_REPOSITORY = UserRepository()
@@ -42,7 +42,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()) -> TokenResponse:
             detail="No fue posible validar las credenciales en PostgreSQL",
         ) from exc
 
-    if user is None or not verify_password(form_data.password, user["password_hash"]):
+    if user is None or not verify_password(form_data.password, user["contrasena_hash"]):
         _invalid_credentials()
 
     return TokenResponse(
@@ -54,5 +54,5 @@ def login(form_data: OAuth2PasswordRequestForm = Depends()) -> TokenResponse:
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: dict = Depends(get_current_user)) -> UserResponse:
     """Devuelve el perfil actual, consultado contra el estado real de la DB."""
-    # response_model filtra cualquier campo interno, incluido rol_id.
+    # response_model filtra cualquier campo interno, incluido usuario_id.
     return UserResponse.model_validate(current_user)

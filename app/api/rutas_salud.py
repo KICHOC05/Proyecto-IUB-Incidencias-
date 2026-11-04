@@ -1,4 +1,4 @@
-"""Rutas para revisar que la API y PostgreSQL estén disponibles."""
+"""Rutas y endpoints para comprobar la disponibilidad de la API y PostgreSQL."""
 from fastapi import APIRouter, HTTPException
 
 from app.core.database import connection_scope

@@ -1,4 +1,4 @@
-"""Contratos de entrada y salida para autenticacion."""
+"""Modelos Pydantic de entrada y salida para autenticacion."""
 from typing import Literal
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
