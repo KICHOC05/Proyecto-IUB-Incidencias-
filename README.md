@@ -680,6 +680,141 @@ reintentos, conflictos, caducidad al insertar, opciones, filtros y matriz de
 roles con conexiones simuladas. No se escriben reportes en Neon al probar.
 La carga y almacenamiento de fotografías/evidencias continúan pendientes.
 
+## Reportes de incidencias (PDF, Excel y correo)
+
+El modulo vive en `app/api/rutas_reportes.py` y se registra con el prefijo
+`/api/v1/reportes`. Usa SQL puro de solo lectura en
+`app/repositories/reporte_repo.py`, porque este proyecto no utiliza SQLAlchemy.
+La consulta integra `incidencias`, `usuarios`, `ubicaciones`, `edificios`,
+`categorias_incidencia`, `prioridades` y `estados_incidencia` mediante JOIN.
+
+**Permisos:** todos los endpoints exigen JWT y el mismo permiso ya existente
+`INCIDENCIAS.leer` con rol `ADMINISTRADOR` (`require_admin_permission`). No se crean
+roles, modulos ni permisos nuevos y no hace falta migrar la base. Si en el futuro
+se desea un permiso exclusivo de reportes, el cambio minimo es agregar el modulo
+`REPORTES` y sus filas en `moduloxrol`.
+
+### Endpoints
+
+| Metodo | Ruta | Descripcion |
+|---|---|---|
+| GET | `/api/v1/reportes/incidencias` | Vista previa paginada, filtros y resumen |
+| GET | `/api/v1/reportes/opciones` | Estados, categorias, prioridades, edificios y ubicaciones activos |
+| POST | `/api/v1/reportes/incidencias/pdf` | Descarga PDF generado en el servidor |
+| POST | `/api/v1/reportes/incidencias/excel` | Descarga `.xlsx` generado en el servidor |
+| POST | `/api/v1/reportes/incidencias/enviar-correo` | Genera el archivo y lo adjunta a un correo SMTP |
+
+Filtros: `fecha_inicial` y `fecha_final` obligatorios (YYYY-MM-DD), y opcionales
+`categoria_public_id`, `estado_incidencia_public_id`, `prioridad_public_id`,
+`edificio_public_id`, `ubicacion_public_id`, `reportado_por_public_id` y `folio`.
+La fecha inicial no puede ser posterior a la final. El rango maximo y el tope de
+filas se configuran por entorno. La vista previa agrega `page`, `page_size`,
+`orden` (`creado`, `folio`, `estado`, `prioridad`, `categoria`, `edificio`) y
+`direccion` (`asc`, `desc`). Los UUID enviados se comprueban contra los catalogos
+reales antes de consultar.
+
+La respuesta descriptiva no incluye IDs internos ni `public_id`: muestra folio,
+titulo, descripcion, fecha, categoria, estado, prioridad, edificio, ubicacion,
+piso, tipo, reportante y correo del reportante. Incluye `total`, paginacion y un
+resumen por estado, categoria y prioridad.
+
+```http
+GET /api/v1/reportes/incidencias?fecha_inicial=2026-01-01&fecha_final=2026-01-31&categoria_public_id=UUID&estado_incidencia_public_id=UUID&page=1&page_size=20
+Authorization: Bearer <JWT>
+```
+
+```http
+POST /api/v1/reportes/incidencias/pdf
+Authorization: Bearer <JWT>
+Content-Type: application/json
+
+{
+  "fecha_inicial": "2026-01-01",
+  "fecha_final": "2026-01-31",
+  "categoria_public_id": "UUID opcional",
+  "estado_incidencia_public_id": "UUID opcional"
+}
+```
+
+```http
+POST /api/v1/reportes/incidencias/enviar-correo
+Authorization: Bearer <JWT>
+Content-Type: application/json
+
+{
+  "destinatario": "destino@example.com",
+  "asunto": "Reporte de incidencias",
+  "mensaje": "Se adjunta el reporte solicitado.",
+  "formato": "pdf",
+  "filtros": {
+    "fecha_inicial": "2026-01-01",
+    "fecha_final": "2026-01-31"
+  }
+}
+```
+
+Respuesta del correo: `{ "mensaje", "destinatario", "formato",
+"total_registros", "nombre_archivo" }`. El archivo se genera desde los filtros
+validados por el servidor; nunca se aceptan rutas ni archivos del frontend.
+
+### Documentos
+
+El PDF usa ReportLab en orientacion horizontal, encabezado institucional, periodo,
+filtros, fecha de generacion, usuario solicitante, tabla con filas repetidas por
+pagina, pie y numeracion `Pagina X de Y`. Si se configura un logotipo valido se
+inserta automaticamente; no se incluye ninguno inventado.
+
+El Excel usa openpyxl, hoja `Reporte de incidencias`, titulo institucional, metadatos,
+encabezados destacados, autofiltro, panel inmovilizado bajo los encabezados, fechas
+`DD/MM/YYYY HH:MM`, anchos ajustados y fila final con el total mostrado. Los
+archivos se construyen en memoria y se liberan al terminar la respuesta.
+
+Ambos documentos omiten IDs internos. Si no hay resultados se genera el documento
+con un mensaje explicito. Si se supera `REPORTS_MAX_EXPORT_ROWS`, la API responde
+413 y pide reducir el rango o aplicar mas filtros.
+
+### Configuracion
+
+Variables nuevas en `.env.example` (no sobrescribir el `.env` real):
+
+```text
+REPORTS_MAX_EXPORT_ROWS=5000
+REPORTS_MAX_RANGE_DAYS=366
+REPORTS_MAX_PREVIEW_PAGE_SIZE=100
+REPORT_TIMEZONE=America/Bogota
+REPORTS_LOGO_PATH=
+
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASSWORD=
+SMTP_FROM=
+SMTP_USE_TLS=true
+SMTP_USE_SSL=false
+SMTP_TIMEOUT=20
+```
+
+`SMTP_FROM` es opcional y usa `SMTP_USER` si esta vacio. `SMTP_USE_TLS` y
+`SMTP_USE_SSL` son excluyentes. Si falta `SMTP_HOST` o el remitente, el endpoint
+responde 503. Los errores de autenticacion o conexion responden 502 sin exponer
+credenciales ni respuestas internas del servidor SMTP. La ruta sincrona se ejecuta
+en el threadpool de FastAPI, por lo que ni la generacion ni el envio bloquean el
+event loop.
+
+### Dependencias y pruebas
+
+Se agregan `reportlab`, `openpyxl` y `tzdata` a `requirements.txt`.
+
+```powershell
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -p "test_reportes.py" -v
+python -m unittest discover -s tests -v
+```
+
+Las pruebas cubren filtros, fechas invalidas, filtros inexistentes, 401/403, PDF,
+Excel, reporte vacio, correo con SMTP simulado, fallo SMTP, limite de exportacion y
+ausencia de IDs internos. No se conecta a un SMTP real ni se escribe en la BD.
+
 ## Notificaciones integradas
 
 El registro encola un evento en la misma transacción de PostgreSQL; el trabajador
