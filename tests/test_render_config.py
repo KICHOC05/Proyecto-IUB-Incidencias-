@@ -15,8 +15,8 @@ class RenderConfigTests(unittest.TestCase):
     def test_exact_origins_are_trimmed_and_deduplicated(self):
         self.assertEqual(parse_cors_origins(
             ' https://portal.example/,https://portal.example, https://otro.example ', True),
-            ['https://portal.example', 'https://otro.example'])
+            ['https://portal.example', 'https://otro.example', 'https://localhost'])
 
     def test_local_defaults_remain_available(self):
         self.assertEqual(parse_cors_origins(None),
-                         ['http://localhost:5173', 'http://127.0.0.1:5173'])
+                         ['http://localhost:5173', 'http://127.0.0.1:5173', 'https://localhost'])

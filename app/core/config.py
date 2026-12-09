@@ -11,6 +11,10 @@ load_dotenv()
 # El estado se crea/administra desde el catalogo existente, nunca al arrancar.
 INCIDENCIA_ESTADO_INICIAL = os.getenv('INCIDENCIA_ESTADO_INICIAL', 'ABIERTA').strip().upper()
 
+# Origen local del WebView de Capacitor Android (server.androidScheme=https).
+MOBILE_APP_ORIGINS = ('https://localhost',)
+
+
 def parse_cors_origins(value, production=False):
     """Acepta origenes exactos; una URL con ruta o comodin no es un origen."""
     if not value or not value.strip():
@@ -36,6 +40,9 @@ def parse_cors_origins(value, production=False):
             origins.append(origin)
     if not origins:
         raise RuntimeError('CORS_ORIGINS debe contener al menos un origen')
+    for origin in MOBILE_APP_ORIGINS:
+        if origin not in origins:
+            origins.append(origin)
     return origins
 
 

@@ -35,7 +35,7 @@ async def request(method, path, headers):
 
 class CorsTests(unittest.TestCase):
     def test_browser_preflight_accepts_local_frontends_and_bearer_header(self):
-        for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+        for origin in ("http://localhost:5173", "http://127.0.0.1:5173", "https://localhost"):
             with self.subTest(origin=origin):
                 status, headers = asyncio.run(request("OPTIONS", "/api/v1/users", {
                     "Origin": origin, "Access-Control-Request-Method": "POST",
