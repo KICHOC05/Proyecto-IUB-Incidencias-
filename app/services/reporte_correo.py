@@ -1,12 +1,14 @@
-"""Envio SMTP de reportes generados por el backend."""
+"""Envio de reportes mediante la API HTTPS de Brevo."""
+import base64
 import logging
-import smtplib
-import ssl
-from email.message import EmailMessage
 
+import requests
 from email_validator import EmailNotValidError, validate_email
 
-from app.core.reportes_config import SmtpNotConfiguredError, smtp_config
+from app.core.reportes_config import (
+    BREVO_API_URL, BREVO_MAX_ATTACHMENT_BYTES, BrevoNotConfiguredError,
+    brevo_config,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +26,7 @@ class ReporteCorreoError(Exception):
 
 
 class ReporteCorreoConfigError(ReporteCorreoError):
-    """Falta configuracion SMTP; no se intenta conectar."""
+    """Falta configuracion del proveedor de correo; no se intenta enviar."""
 
 
 def validate_recipient(value: str) -> str:
@@ -40,46 +42,43 @@ def send_report_email(*, destinatario: str, asunto: str, mensaje: str,
     recipient = validate_recipient(destinatario)
     if formato not in _MIME:
         raise ReporteCorreoError('El formato del reporte no es valido')
+    if len(content) >= BREVO_MAX_ATTACHMENT_BYTES:
+        raise ReporteCorreoError('El archivo adjunto supera el limite de 4 MB')
 
     try:
-        config = smtp_config()
-    except SmtpNotConfiguredError as exc:
-        raise ReporteCorreoConfigError('El servicio SMTP no esta configurado') from exc
+        config = brevo_config()
+    except BrevoNotConfiguredError as exc:
+        raise ReporteCorreoConfigError(
+            'El servicio de correo no esta configurado',
+        ) from exc
 
-    maintype, subtype = _MIME[formato]
-    email = EmailMessage()
-    email['From'] = config.sender
-    email['To'] = recipient
-    email['Subject'] = asunto
-    email.set_content(mensaje)
-    email.add_attachment(content, maintype=maintype, subtype=subtype, filename=filename)
-
-    server = None
+    payload = {
+        'sender': {'name': config.sender_name, 'email': config.sender_email},
+        'to': [{'email': recipient}],
+        'subject': asunto,
+        'textContent': mensaje,
+        'attachment': [{
+            'content': base64.b64encode(content).decode('ascii'),
+            'name': filename,
+        }],
+    }
+    headers = {
+        'api-key': config.api_key,
+        'accept': 'application/json',
+        'content-type': 'application/json',
+    }
     try:
-        if config.use_ssl:
-            server = smtplib.SMTP_SSL(
-                config.host, config.port, timeout=config.timeout,
-                context=ssl.create_default_context(),
-            )
-        else:
-            server = smtplib.SMTP(config.host, config.port, timeout=config.timeout)
-        server.ehlo()
-        if config.use_tls and not config.use_ssl:
-            server.starttls(context=ssl.create_default_context())
-            server.ehlo()
-        if config.user:
-            server.login(config.user, config.password)
-        server.send_message(email)
-        return recipient
-    except smtplib.SMTPAuthenticationError as exc:
-        logger.error('SMTP rechazo la autenticacion en %s:%s', config.host, config.port)
-        raise ReporteCorreoError('El servidor SMTP rechazo las credenciales') from exc
-    except (smtplib.SMTPException, OSError) as exc:
-        logger.error('Fallo SMTP en %s:%s (%s)', config.host, config.port, type(exc).__name__)
-        raise ReporteCorreoError('No fue posible enviar el correo por SMTP') from exc
-    finally:
-        if server is not None:
-            try:
-                server.quit()
-            except (smtplib.SMTPException, OSError):
-                pass
+        response = requests.post(
+            BREVO_API_URL, json=payload, headers=headers, timeout=config.timeout,
+        )
+    except requests.RequestException as exc:
+        logger.error(
+            'Fallo de red al enviar correo por Brevo (%s)',
+            type(exc).__name__,
+        )
+        raise ReporteCorreoError('No fue posible enviar el correo') from exc
+
+    if response.status_code not in {200, 201, 202}:
+        logger.error('Brevo rechazo el envio (HTTP %s)', response.status_code)
+        raise ReporteCorreoError('No fue posible enviar el correo')
+    return recipient

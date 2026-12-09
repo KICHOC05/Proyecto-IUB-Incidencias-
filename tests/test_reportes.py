@@ -1,5 +1,6 @@
 """Pruebas del modulo de reportes sin escribir en la base real."""
 import asyncio
+import base64
 import json
 import os
 from datetime import date, datetime, timezone
@@ -10,6 +11,7 @@ from urllib.parse import urlencode
 from uuid import uuid4
 
 import psycopg2
+import requests
 from app.api import dependencies, rutas_reportes
 from app.core.security import create_access_token
 from app.models.reporte import ReporteCorreoRequest, ReporteFiltros, ReporteListaQuery
@@ -284,11 +286,11 @@ class ReportEndpointTests(TestCase):
         self.assertTrue(sender.call_args.kwargs['content'].startswith(b'%PDF'))
         self.assertNotIn('fecha_inicial', sender.call_args.kwargs)
 
-    def test_12_smtp_failure_returns_502_without_secrets(self):
+    def test_12_email_failure_returns_502_without_secrets(self):
         self.arm_export()
         with patch.object(
             rutas_reportes, 'send_report_email',
-            side_effect=ReporteCorreoError('No fue posible enviar el correo por SMTP'),
+            side_effect=ReporteCorreoError('No fue posible enviar el correo'),
         ):
             status, _, body = asyncio.run(raw_request(
                 'POST', '/api/v1/reportes/incidencias/enviar-correo', token=self.token,
@@ -321,34 +323,57 @@ class ReportEndpointTests(TestCase):
         self.assertNotIn('usuario_id', ' '.join(values))
 
 
-class SmtpServiceTests(TestCase):
+class BrevoServiceTests(TestCase):
     def configuration(self):
         return {
-            'SMTP_HOST': 'smtp.test.local', 'SMTP_PORT': '587',
-            'SMTP_USER': 'reportes@test.local', 'SMTP_PASSWORD': 'clave-de-prueba',
-            'SMTP_FROM': 'reportes@test.local', 'SMTP_USE_TLS': 'true',
-            'SMTP_USE_SSL': 'false', 'SMTP_TIMEOUT': '5',
+            'BREVO_API_KEY': 'clave-de-prueba',
+            'BREVO_SENDER_EMAIL': 'reportes@example.com',
+            'BREVO_SENDER_NAME': 'Reportes IUB',
+            'BREVO_TIMEOUT': '5',
         }
 
-    def test_service_sends_attachment_and_uses_configured_credentials(self):
-        server = MagicMock()
+    def test_service_sends_attachment_and_uses_configured_sender(self):
+        response = MagicMock(status_code=201)
         with patch.dict(os.environ, self.configuration(), clear=False), \
-             patch('app.services.reporte_correo.smtplib.SMTP', return_value=server):
+             patch('app.services.reporte_correo.requests.post',
+                   return_value=response) as post:
             recipient = send_report_email(
                 destinatario='destino@example.com', asunto='Reporte IUB',
                 mensaje='Adjunto', formato='excel',
                 filename='reporte.xlsx', content=b'PK-contenido',
             )
         self.assertEqual(recipient, 'destino@example.com')
-        server.login.assert_called_once_with('reportes@test.local', 'clave-de-prueba')
-        server.starttls.assert_called_once()
-        server.send_message.assert_called_once()
-        server.quit.assert_called_once()
+        _, kwargs = post.call_args
+        self.assertEqual(kwargs['headers']['api-key'], 'clave-de-prueba')
+        self.assertEqual(
+            kwargs['json']['sender'],
+            {'name': 'Reportes IUB', 'email': 'reportes@example.com'},
+        )
+        self.assertEqual(kwargs['json']['to'], [{'email': 'destino@example.com'}])
+        self.assertEqual(kwargs['json']['textContent'], 'Adjunto')
+        self.assertEqual(kwargs['timeout'], 5)
+        attachment = kwargs['json']['attachment'][0]
+        self.assertEqual(attachment['name'], 'reporte.xlsx')
+        self.assertEqual(base64.b64decode(attachment['content']), b'PK-contenido')
 
-    def test_service_reports_connection_failure_without_exposing_details(self):
+    def test_service_reports_api_failure_without_exposing_details(self):
+        response = MagicMock(status_code=401)
         with patch.dict(os.environ, self.configuration(), clear=False), \
-             patch('app.services.reporte_correo.smtplib.SMTP',
-                   side_effect=OSError('connection refused password=secreto')):
+             patch('app.services.reporte_correo.requests.post',
+                   return_value=response):
+            with self.assertRaises(ReporteCorreoError) as context:
+                send_report_email(
+                    destinatario='destino@example.com', asunto='Reporte',
+                    mensaje='Adjunto', formato='pdf', filename='r.pdf', content=b'%PDF',
+                )
+        self.assertNotIn('clave-de-prueba', str(context.exception))
+
+    def test_service_reports_network_failure_without_exposing_details(self):
+        with patch.dict(os.environ, self.configuration(), clear=False), \
+             patch('app.services.reporte_correo.requests.post',
+                   side_effect=requests.RequestException(
+                       'connection refused api-key=secreto',
+                   )):
             with self.assertRaises(ReporteCorreoError) as context:
                 send_report_email(
                     destinatario='destino@example.com', asunto='Reporte',
@@ -356,8 +381,22 @@ class SmtpServiceTests(TestCase):
                 )
         self.assertNotIn('secreto', str(context.exception))
 
+    def test_service_rejects_oversized_attachment(self):
+        with patch.dict(os.environ, self.configuration(), clear=False):
+            with self.assertRaises(ReporteCorreoError) as context:
+                send_report_email(
+                    destinatario='destino@example.com', asunto='Reporte',
+                    mensaje='Adjunto', formato='pdf', filename='r.pdf',
+                    content=b'x' * (4 * 1024 * 1024),
+                )
+        self.assertIn('limite', str(context.exception))
+
     def test_missing_configuration_is_reported_as_service_unavailable(self):
-        with patch.dict(os.environ, {'SMTP_HOST': '', 'SMTP_FROM': '', 'SMTP_USER': ''}, clear=False):
+        with patch.dict(
+            os.environ,
+            {'BREVO_API_KEY': '', 'BREVO_SENDER_EMAIL': ''},
+            clear=False,
+        ):
             with self.assertRaises(ReporteCorreoConfigError):
                 send_report_email(
                     destinatario='destino@example.com', asunto='Reporte',

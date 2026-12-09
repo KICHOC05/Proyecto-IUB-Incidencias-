@@ -702,7 +702,7 @@ se desea un permiso exclusivo de reportes, el cambio minimo es agregar el modulo
 | GET | `/api/v1/reportes/opciones` | Estados, categorias, prioridades, edificios y ubicaciones activos |
 | POST | `/api/v1/reportes/incidencias/pdf` | Descarga PDF generado en el servidor |
 | POST | `/api/v1/reportes/incidencias/excel` | Descarga `.xlsx` generado en el servidor |
-| POST | `/api/v1/reportes/incidencias/enviar-correo` | Genera el archivo y lo adjunta a un correo SMTP |
+| POST | `/api/v1/reportes/incidencias/enviar-correo` | Genera el archivo y lo adjunta a un correo mediante Brevo |
 
 Filtros: `fecha_inicial` y `fecha_final` obligatorios (YYYY-MM-DD), y opcionales
 `categoria_public_id`, `estado_incidencia_public_id`, `prioridad_public_id`,
@@ -784,26 +784,24 @@ REPORTS_MAX_PREVIEW_PAGE_SIZE=100
 REPORT_TIMEZONE=America/Bogota
 REPORTS_LOGO_PATH=
 
-SMTP_HOST=
-SMTP_PORT=587
-SMTP_USER=
-SMTP_PASSWORD=
-SMTP_FROM=
-SMTP_USE_TLS=true
-SMTP_USE_SSL=false
-SMTP_TIMEOUT=20
+BREVO_API_KEY=
+BREVO_SENDER_EMAIL=
+BREVO_SENDER_NAME=Incidencias IUB
+BREVO_TIMEOUT=20
 ```
 
-`SMTP_FROM` es opcional y usa `SMTP_USER` si esta vacio. `SMTP_USE_TLS` y
-`SMTP_USE_SSL` son excluyentes. Si falta `SMTP_HOST` o el remitente, el endpoint
-responde 503. Los errores de autenticacion o conexion responden 502 sin exponer
-credenciales ni respuestas internas del servidor SMTP. La ruta sincrona se ejecuta
-en el threadpool de FastAPI, por lo que ni la generacion ni el envio bloquean el
-event loop.
+El correo se envia por la API HTTPS de Brevo, no por SMTP. Esto funciona en el
+plan gratuito de Render, que bloquea la salida a los puertos SMTP 25, 465 y 587.
+`BREVO_SENDER_EMAIL` debe estar verificado en Brevo. Si falta `BREVO_API_KEY` o el
+remitente, el endpoint responde 503. Los errores de red o rechazo de Brevo
+responden 502 sin exponer la API key ni respuestas internas. Brevo permite 300
+correos diarios en su plan gratuito y el adjunto debe ser menor a 4 MB (el mensaje
+total, menor a 20 MB). La ruta sincrona se ejecuta en el threadpool de FastAPI, por
+lo que ni la generacion ni el envio bloquean el event loop.
 
 ### Dependencias y pruebas
 
-Se agregan `reportlab`, `openpyxl` y `tzdata` a `requirements.txt`.
+Se agregan `reportlab`, `openpyxl`, `tzdata` y `requests` a `requirements.txt`.
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -812,8 +810,9 @@ python -m unittest discover -s tests -v
 ```
 
 Las pruebas cubren filtros, fechas invalidas, filtros inexistentes, 401/403, PDF,
-Excel, reporte vacio, correo con SMTP simulado, fallo SMTP, limite de exportacion y
-ausencia de IDs internos. No se conecta a un SMTP real ni se escribe en la BD.
+Excel, reporte vacio, correo con Brevo simulado, fallo de Brevo, limite de adjunto,
+limite de exportacion y ausencia de IDs internos. No se conecta a Brevo real ni se
+escribe en la BD.
 
 ## Power BI Secure Embed
 

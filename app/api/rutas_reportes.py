@@ -1,4 +1,4 @@
-"""Reportes de incidencias: consulta, PDF, Excel y envio por SMTP."""
+"""Reportes de incidencias: consulta, PDF, Excel y envio por Brevo."""
 import logging
 from contextlib import contextmanager
 from datetime import date, datetime, timezone
@@ -29,7 +29,7 @@ router = APIRouter(prefix='/reportes', tags=['Reportes'], responses={
     401: {'description': 'Autenticacion requerida'},
     403: {'description': 'Rol administrador o permiso INCIDENCIAS.leer insuficiente'},
     422: {'description': 'Filtros o solicitud invalidos'},
-    503: {'description': 'PostgreSQL o SMTP no disponible'},
+    503: {'description': 'PostgreSQL o servicio de correo no disponible'},
 })
 _REPOSITORY = ReporteRepository()
 _REPORTS_PERMISSION = require_admin_permission('leer', 'INCIDENCIAS')
@@ -171,7 +171,7 @@ def send_report_by_email(
     """Genera el reporte en el servidor y lo adjunta al correo indicado.
 
     FastAPI ejecuta esta ruta sincrona en su threadpool, por lo que ni la
-    generacion del archivo ni el envio SMTP bloquean el event loop.
+    generacion del archivo ni el envio HTTPS a Brevo bloquean el event loop.
     """
     data, filename, content = _document(request.formato, request.filtros, current_user)
     try:
