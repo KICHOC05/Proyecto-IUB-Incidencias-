@@ -1,6 +1,8 @@
 """Configuraciones globales del backend obtenidas del entorno."""
 import os
-from urllib.parse import urlsplit
+from dataclasses import dataclass
+from urllib.parse import parse_qs, urlsplit
+from uuid import UUID
 
 from dotenv import load_dotenv
 
@@ -42,3 +44,64 @@ CORS_ORIGINS = parse_cors_origins(
     os.getenv('CORS_ORIGINS'),
     production=os.getenv('RENDER') == 'true' or os.getenv('ENVIRONMENT') == 'production',
 )
+
+
+class PowerBiConfigError(Exception):
+    """La configuracion del informe no esta completa o no es segura."""
+
+
+@dataclass(frozen=True)
+class PowerBiConfig:
+    workspace_id: str
+    report_id: str
+    tenant_id: str
+    embed_url: str
+
+
+_POWERBI_VARIABLES = (
+    'POWERBI_WORKSPACE_ID', 'POWERBI_REPORT_ID', 'POWERBI_TENANT_ID',
+    'POWERBI_EMBED_URL',
+)
+
+
+def powerbi_config() -> PowerBiConfig:
+    """Lee y valida la configuracion Secure Embed sin exponer valores sensibles."""
+    values = {name: os.getenv(name, '').strip() for name in _POWERBI_VARIABLES}
+    missing = [name for name, value in values.items() if not value]
+    if missing:
+        raise PowerBiConfigError('Faltan variables: ' + ', '.join(missing))
+
+    identifiers = {}
+    for name in ('POWERBI_WORKSPACE_ID', 'POWERBI_REPORT_ID', 'POWERBI_TENANT_ID'):
+        try:
+            identifiers[name] = str(UUID(values[name]))
+        except (ValueError, AttributeError, TypeError) as exc:
+            raise PowerBiConfigError(f'{name} no contiene un UUID valido') from exc
+
+    embed_url = values['POWERBI_EMBED_URL']
+    try:
+        parts = urlsplit(embed_url)
+        parts.port
+    except ValueError as exc:
+        raise PowerBiConfigError('POWERBI_EMBED_URL no es una URL valida') from exc
+    if (
+        parts.scheme != 'https'
+        or (parts.hostname or '').lower() != 'app.powerbi.com'
+        or parts.username or parts.password
+        or parts.path.rstrip('/') != '/reportEmbed'
+    ):
+        raise PowerBiConfigError('POWERBI_EMBED_URL no es una URL Secure Embed valida')
+
+    query = parse_qs(parts.query)
+    if (
+        query.get('reportId', [''])[0].lower() != identifiers['POWERBI_REPORT_ID']
+        or query.get('ctid', [''])[0].lower() != identifiers['POWERBI_TENANT_ID']
+    ):
+        raise PowerBiConfigError('POWERBI_EMBED_URL no coincide con el informe o tenant configurado')
+
+    return PowerBiConfig(
+        workspace_id=identifiers['POWERBI_WORKSPACE_ID'],
+        report_id=identifiers['POWERBI_REPORT_ID'],
+        tenant_id=identifiers['POWERBI_TENANT_ID'],
+        embed_url=embed_url,
+    )

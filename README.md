@@ -815,6 +815,47 @@ Las pruebas cubren filtros, fechas invalidas, filtros inexistentes, 401/403, PDF
 Excel, reporte vacio, correo con SMTP simulado, fallo SMTP, limite de exportacion y
 ausencia de IDs internos. No se conecta a un SMTP real ni se escribe en la BD.
 
+## Power BI Secure Embed
+
+La primera fase de integracion expone solo la configuracion de lectura del
+informe para que el frontend lo muestre mediante un iframe. No genera tokens,
+no usa OAuth de Microsoft, no usa "Publicar en la web", no modifica el informe y
+no solicita secretos de Microsoft. La autorizacion real del informe sigue siendo
+responsabilidad de Power BI Secure Embed.
+
+`GET /api/v1/powerbi/embed-config` exige JWT y el mismo permiso administrativo
+existente: rol `ADMINISTRADOR` + `INCIDENCIAS.leer`
+(`require_admin_permission('leer', 'INCIDENCIAS')`). Devuelve 401 sin JWT, 403
+sin rol o permiso y 503 si la configuracion falta o es invalida.
+
+Respuesta exitosa:
+
+```json
+{
+  "report_id": "UUID_DEL_INFORME",
+  "workspace_id": "UUID_DEL_WORKSPACE",
+  "tenant_id": "UUID_DEL_TENANT",
+  "embed_url": "https://app.powerbi.com/reportEmbed?reportId=UUID_DEL_INFORME&autoAuth=true&ctid=UUID_DEL_TENANT"
+}
+```
+
+Configuracion en `.env` local o en Environment de Render. No se incluyen en el
+codigo Python ni se exponen tokens o secretos:
+
+```text
+POWERBI_WORKSPACE_ID=UUID_DEL_WORKSPACE
+POWERBI_REPORT_ID=UUID_DEL_INFORME
+POWERBI_TENANT_ID=UUID_DEL_TENANT
+POWERBI_EMBED_URL=https://app.powerbi.com/reportEmbed?reportId=UUID_DEL_INFORME&autoAuth=true&ctid=UUID_DEL_TENANT
+```
+
+El backend valida que los tres identificadores sean UUID, que la URL use HTTPS,
+que el host sea exactamente `app.powerbi.com`, que la ruta sea `/reportEmbed` y
+que `reportId` y `ctid` coincidan con el informe y tenant configurados. Si la
+configuracion no cumple, responde 503 sin devolver los valores internos.
+
+Pruebas: `python -m unittest discover -s tests -p "test_powerbi.py" -v`.
+
 ## Notificaciones integradas
 
 El registro encola un evento en la misma transacción de PostgreSQL; el trabajador
