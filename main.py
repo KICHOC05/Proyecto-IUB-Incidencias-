@@ -8,11 +8,13 @@ from app.api import rutas_edificios, rutas_ubicaciones, rutas_qr_ubicacion
 from app.api import rutas_roles, rutas_modulos, rutas_usuario_rol, rutas_moduloxrol
 from app.api import rutas_categorias_incidencia, rutas_prioridades, rutas_estados_incidencia
 from app.api import rutas_incidencias, rutas_reportes
+from app.api import rutas_asignaciones
 from app.api import rutas_notificacion_contexto
 from app.api import rutas_powerbi
 
 tags_metadata = [
     {"name": "Incidencias", "description": "Registro desde QR y consultas administrativas."},
+    {"name": "Asignaciones", "description": "Asignacion, toma, cambio de estado, historial y consultas de gestion."},
     {"name": "Reportes", "description": "Consulta filtrada y exportacion de incidencias en PDF, Excel y correo."},
     {"name": "Power BI", "description": "Configuracion Secure Embed del informe, exclusiva de administradores."},
     {"name": "Categorias de incidencia", "description": "Catalogo exclusivo de administradores."},
@@ -75,6 +77,7 @@ app.include_router(rutas_moduloxrol.router, prefix="/api/v1")
 app.include_router(rutas_categorias_incidencia.router, prefix="/api/v1")
 app.include_router(rutas_prioridades.router, prefix="/api/v1")
 app.include_router(rutas_estados_incidencia.router, prefix="/api/v1")
+app.include_router(rutas_asignaciones.router, prefix="/api/v1")
 app.include_router(rutas_incidencias.router, prefix="/api/v1")
 app.include_router(rutas_reportes.router, prefix="/api/v1")
 app.include_router(rutas_powerbi.router, prefix="/api/v1")
